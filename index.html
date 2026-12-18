@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>决赛 · 第 2 轮 — 视频播放页</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --border:#2d333b; --fg:#e6edf3; --muted:#8b949e;
+    --accent:#2f81f7; --accent-fg:#ffffff; --code-bg:#0b0f14;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f8fa; --card:#ffffff; --border:#d0d7de; --fg:#1f2328; --muted:#59636e;
+           --accent:#0969da; --accent-fg:#ffffff; --code-bg:#f0f3f6; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+       display:flex;justify-content:center;padding:24px 16px}
+  .wrap{width:100%;max-width:960px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:13px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px}
+  video{width:100%;height:auto;border-radius:8px;background:#000;display:block}
+  .row{display:flex;gap:8px;align-items:center;margin-top:6px}
+  .row input{flex:1;min-width:0;font:12px/1.4 ui-monospace,Consolas,monospace;
+              color:var(--fg);background:var(--code-bg);border:1px solid var(--border);
+              border-radius:6px;padding:8px 10px}
+  button{flex:none;background:var(--accent);color:var(--accent-fg);border:0;border-radius:6px;
+         padding:8px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
+  button:active{opacity:.8}
+  .lbl{font-weight:600;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  pre{margin:0;background:var(--code-bg);border:1px solid var(--border);border-radius:6px;
+      padding:10px 12px;overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace}
+  .hint{color:var(--muted);font-size:12px;margin-top:6px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1f883d;color:#fff;
+         padding:8px 16px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>决赛 · 第 2 轮</h1>
+  <p class="sub">视频直链托管于 GitHub Pages，可直接贴到论坛 / 站外页面播放。</p>
+
+  <div class="card">
+    <video id="v" controls preload="metadata" playsinline poster="">
+      <source src="final-r2.mp4" type="video/mp4">
+      你的浏览器不支持 HTML5 视频，请<a href="final-r2.mp4">点此下载</a>。
+    </video>
+    <p class="hint" id="meta">加载中…</p>
+  </div>
+
+  <div class="card">
+    <div class="lbl"><span>① 视频直链（.mp4）</span><button onclick="copy('u1')">复制</button></div>
+    <input id="u1" readonly>
+    <p class="hint">可用于任何自带的视频播放器、下载器，或论坛的 [video] / [mp4] 标签。</p>
+  </div>
+
+  <div class="card">
+    <div class="lbl"><span>② 网页播放页链接</span><button onclick="copy('u2')">复制</button></div>
+    <input id="u2" readonly>
+    <p class="hint">论坛不支持内嵌播放时，直接贴这个链接，点开就是播放页。</p>
+  </div>
+
+  <div class="card">
+    <div class="lbl"><span>③ HTML 内嵌代码（支持 HTML 的论坛 / 博客）</span><button onclick="copy('u3')">复制</button></div>
+    <pre id="u3"></pre>
+  </div>
+
+  <div class="card">
+    <div class="lbl"><span>④ BBCode（Discuz / phpwind 类论坛）</span><button onclick="copy('u4')">复制</button></div>
+    <pre id="u4"></pre>
+    <p class="hint">不同论坛对 [video] 标签支持不一，发帖后请点开预览确认。</p>
+  </div>
+
+  <div class="card">
+    <div class="lbl"><span>⑤ Markdown（GitHub README / Issues 等）</span><button onclick="copy('u5')">复制</button></div>
+    <pre id="u5"></pre>
+  </div>
+</div>
+<div class="toast" id="toast">已复制</div>
+
+<script>
+  var base = new URL('.', location.href).href;      // 站点根路径，随仓库名自动变化
+  var mp4  = base + 'final-r2.mp4';
+  var page = base;                                   // 当前目录即播放页
+
+  u1.value = mp4;
+  u2.value = page;
+  u3.textContent = '<video controls preload="metadata" width="640" style="max-width:100%">\n'
+                 + '  <source src="' + mp4 + '" type="video/mp4">\n'
+                 + '</video>';
+  u4.textContent = '[video]' + mp4 + '[/video]\n\n或者：\n[url=' + page + ']点此观看：决赛 第 2 轮[/url]';
+  u5.textContent = '[![点击播放](https://img.shields.io/badge/▶_播放-决赛_第2轮-2f81f7)](' + page + ')\n\n'
+                 + '[直接下载 mp4](' + mp4 + ')';
+
+  var v = document.getElementById('v');
+  v.addEventListener('loadedmetadata', function(){
+    var d = v.duration, m = Math.floor(d/60), s = Math.round(d%60);
+    if (s === 60){ m += 1; s = 0; }
+    document.getElementById('meta').textContent =
+      '时长 ' + m + ' 分 ' + (s<10?'0':'') + s + ' 秒 · ' + v.videoWidth + '×' + v.videoHeight;
+  });
+
+  function copy(id){
+    var el = document.getElementById(id);
+    var text = ('value' in el && el.tagName !== 'PRE') ? el.value : el.textContent;
+    var done = function(){
+      var t = document.getElementById('toast');
+      t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1400);
+    };
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+</script>
+</body>
+</html>
